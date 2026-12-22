@@ -1,4 +1,4 @@
-name: Publish viewer only
+name: Deploy Nozo_App
 on:
   workflow_dispatch:
 permissions:
@@ -13,7 +13,7 @@ jobs:
       url: ${{ steps.pages.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Verify file-only release
+      - name: Verify release
         shell: bash
         run: |
           set -eu
