@@ -1,0 +1,30 @@
+name: Publish viewer only
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify file-only release
+        shell: bash
+        run: |
+          set -eu
+          test -f site/index.html
+          test -f site/THIRD-PARTY-NOTICES.txt
+          grep -q 'data-local-files-only' site/index.html
+          test -z "$(find site -mindepth 1 ! -type d ! -type f -print -quit)"
+          test -z "$(find site -type f | grep -Ev '^site/(index\.html|THIRD-PARTY-NOTICES\.txt|assets/index-[A-Za-z0-9_-]+\.(js|css))$' || true)"
+          test "$(find site -type f | wc -l)" -eq 4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+        id: pages
